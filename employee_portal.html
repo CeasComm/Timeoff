@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ceas Comm — My Time Off</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF7;--sf:#FFF;--s2:#F5F4F0;
+  --bd:#ECEAE3;--bd2:#D4D1C8;
+  --ink:#13110C;--ink2:#6A6459;--ink3:#ADA89F;
+  --red:#B91C1C;--rbg:#FEF2F2;--rbd:#FECACA;
+  --amb:#92400E;--abg:#FFFBEB;--abd:#FDE68A;
+  --grn:#166534;--gbg:#F0FDF4;--gbd:#BBF7D0;
+  --blu:#1E3A6B;--bbg:#EBF1FB;--bbd:#A8C0E8;
+  --pur:#4A1A6B;--pbg:#F2EBF5;--pbd:#C8A8D8;
+  --r:10px;--r2:18px;
+  --mono:'DM Mono',monospace;
+  --dp:'Playfair Display',serif;
+  --body:'Plus Jakarta Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);font-size:14px;min-height:100vh}
+
+.topbar{background:var(--ink);height:56px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-logo{font-family:var(--dp);font-style:italic;font-size:18px;color:#FAFAF7}
+.tb-right{display:flex;align-items:center;gap:12px}
+.tb-emp{display:flex;align-items:center;gap:9px}
+.tb-av{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--mono);color:#FAFAF7}
+.tb-name{font-size:13px;font-weight:600;color:#FAFAF7}
+.tb-role{font-size:11px;color:rgba(250,250,247,.4)}
+.switch-btn{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(250,250,247,.4);background:none;border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:5px 12px;cursor:pointer;font-family:var(--body);transition:all .15s}
+.switch-btn:hover{color:#FAFAF7;border-color:rgba(255,255,255,.35)}
+
+/* LOGIN */
+.login-wrap{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.login-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);padding:38px 42px;width:100%;max-width:420px}
+.lc-title{font-family:var(--dp);font-size:24px;margin-bottom:6px}
+.lc-sub{font-size:13px;color:var(--ink2);margin-bottom:24px;line-height:1.6}
+.emp-list{display:flex;flex-direction:column;gap:7px;max-height:380px;overflow-y:auto}
+.emp-btn{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:var(--r);border:1px solid var(--bd);background:var(--bg);cursor:pointer;text-align:left;transition:all .15s;width:100%}
+.emp-btn:hover{border-color:var(--bd2);background:var(--sf);box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.eav{width:32px;height:32px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--mono);color:var(--ink2);flex-shrink:0}
+.ename{font-size:13px;font-weight:600;color:var(--ink);display:block}
+.erole{font-size:11px;color:var(--ink3);display:block;margin-top:1px}
+
+.page{display:none}.page.on{display:block}
+
+/* HERO */
+.hero{background:var(--ink);padding:28px 36px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hero h1{font-family:var(--dp);font-size:26px;color:#FAFAF7;font-style:italic;font-weight:400;line-height:1.2}
+.hero p{font-size:12px;color:rgba(250,250,247,.42);margin-top:5px;font-family:var(--mono)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:100px;padding:7px 14px;font-size:11px;color:rgba(250,250,247,.6);font-family:var(--mono)}
+.chip strong{color:#FAFAF7;font-weight:500}
+.chip.warn strong{color:#FCD34D}
+.chip.warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.25)}
+.chip.full strong{color:#FCA5A5}
+.chip.full{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25)}
+
+.content{padding:28px 36px;max-width:920px}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--s2);border-radius:var(--r);padding:4px;margin-bottom:22px;width:fit-content}
+.tab{padding:7px 15px;border-radius:8px;border:none;background:none;font-family:var(--body);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);cursor:pointer;transition:all .15s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tc{display:none}.tc.on{display:block}
+
+/* ALERTS */
+.alerts{display:flex;flex-direction:column;gap:7px;margin-bottom:20px}
+.al{display:flex;align-items:flex-start;gap:9px;padding:10px 14px;border-radius:var(--r);font-size:13px;border:1px solid;line-height:1.5}
+.al.red{background:var(--rbg);border-color:var(--rbd);color:var(--red)}
+.al.amb{background:var(--abg);border-color:var(--abd);color:var(--amb)}
+.al.grn{background:var(--gbg);border-color:var(--gbd);color:var(--grn)}
+.al.blu{background:var(--bbg);border-color:var(--bbd);color:var(--blu)}
+.adot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.al.red .adot{background:var(--red)}.al.amb .adot{background:var(--amb)}
+.al.grn .adot{background:var(--grn)}.al.blu .adot{background:var(--blu)}
+
+/* METRIC CARDS */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);padding:18px 20px}
+.card-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:8px}
+.card-val{font-size:30px;font-weight:700;line-height:1;font-family:var(--mono)}
+.card-val.grn{color:var(--grn)}.card-val.red{color:var(--red)}.card-val.amb{color:var(--amb)}
+.card-sub{font-size:11px;color:var(--ink3);margin-top:4px}
+
+/* SICK LEAVE CLOCK BANNER */
+.sick-clock{border-radius:var(--r2);padding:18px 22px;margin-bottom:20px;border:1px solid;display:none}
+.sick-clock.before9{background:var(--gbg);border-color:var(--gbd);color:var(--grn)}
+.sick-clock.after9{background:var(--abg);border-color:var(--abd);color:var(--amb)}
+.sick-clock.after10{background:var(--rbg);border-color:var(--rbd);color:var(--red)}
+.sick-clock-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sick-clock-icon{font-size:22px}
+.sick-clock-title{font-size:14px;font-weight:700}
+.sick-clock-time{font-family:var(--mono);font-size:11px;opacity:.7;margin-top:2px}
+.sick-clock-msg{font-size:13px;line-height:1.6}
+.sick-contact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.contact-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:100px;font-size:12px;font-weight:700;text-decoration:none;border:1px solid;transition:opacity .15s}
+.contact-btn:hover{opacity:.8}
+.contact-wa{background:#25D366;color:#FFF;border-color:#25D366}
+.contact-cu{background:var(--ink);color:#FAFAF7;border-color:var(--ink)}
+
+/* YEAR GRID */
+.sr{display:flex;align-items:center;gap:12px;margin-bottom:13px;margin-top:24px}
+.sl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--ink3);white-space:nowrap}
+.sln{flex:1;height:1px;background:var(--bd)}
+
+.year-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:24px}
+.month-block{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:13px 15px;cursor:pointer;transition:border-color .15s}
+.month-block:hover{border-color:var(--bd2)}
+.month-block.active{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.mb-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:8px}
+.mb-bars{display:flex;flex-direction:column;gap:4px}
+.mb-row{display:flex;align-items:center;gap:6px}
+.mb-key{font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);width:24px;flex-shrink:0}
+.mb-track{flex:1;height:4px;background:var(--bg);border-radius:10px;overflow:hidden}
+.mb-fill{height:100%;border-radius:10px}
+.fill-wfh{background:#166534}.fill-wfh.used{background:#D97706}
+.fill-leave{background:#1E3A6B}
+.mb-ct{font-size:9px;font-family:var(--mono);color:var(--ink2);min-width:12px;text-align:right}
+.mb-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.mbtag{font-size:9px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:100px;letter-spacing:.04em}
+.mbtag-ok{background:var(--gbg);color:var(--grn)}
+.mbtag-wfh{background:var(--abg);color:var(--amb)}
+.mbtag-lv{background:var(--rbg);color:var(--red)}
+.mbtag-pd{background:var(--bbg);color:var(--blu)}
+
+/* MONTH DETAIL */
+.conflict-box{background:var(--abg);border:1px solid var(--abd);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--amb);line-height:1.5}
+.conflict-box strong{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+
+/* TABLE */
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);margin-bottom:20px}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);padding:11px 14px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--s2)}
+tbody td{padding:10px 14px;font-size:13px}
+.tm{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.pill{display:inline-flex;align-items:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:100px;border:1px solid}
+.po{background:var(--bbg);color:var(--blu);border-color:var(--bbd)}
+.pc{background:var(--gbg);color:var(--grn);border-color:var(--gbd)}
+.pr{background:var(--rbg);color:var(--red);border-color:var(--rbd)}
+.pv{background:var(--abg);color:var(--amb);border-color:var(--abd)}
+.flag-late{background:var(--abg);color:var(--amb);border-color:var(--abd)}
+.flag-deduct{background:var(--rbg);color:var(--red);border-color:var(--rbd)}
+
+/* FORM */
+.form-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);padding:24px 26px;margin-bottom:24px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3)}
+.fc{font-family:var(--body);font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:9px 12px;outline:none;transition:border-color .15s;width:100%}
+.fc:focus{border-color:var(--ink)}
+textarea.fc{min-height:68px;resize:vertical}
+.nbox{background:var(--bbg);border:1px solid var(--bbd);border-radius:var(--r);padding:10px 13px;margin-bottom:12px;font-size:12px;color:var(--blu);line-height:1.6;display:none}
+.nbox strong{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.qa{border-radius:var(--r);padding:9px 13px;margin-bottom:12px;font-size:13px;font-weight:500;display:none;border:1px solid;line-height:1.5}
+.qa.show{display:block}
+.qa.rej{background:var(--rbg);color:var(--red);border-color:var(--rbd)}
+.qa.ok{background:var(--gbg);color:var(--grn);border-color:var(--gbd)}
+.qa.wrn{background:var(--abg);color:var(--amb);border-color:var(--abd)}
+
+/* SICK TIME WARNING — in form */
+.sick-warn{border-radius:var(--r);padding:12px 15px;margin-bottom:12px;display:none;border:1px solid;line-height:1.6;font-size:13px}
+.sick-warn.show{display:block}
+.sick-warn.after9{background:var(--abg);border-color:var(--abd);color:var(--amb)}
+.sick-warn.after10{background:var(--rbg);border-color:var(--rbd);color:var(--red)}
+.sick-warn-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;display:block}
+.sick-warn .contact-links{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sick-warn .cl-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:100px;font-size:11px;font-weight:700;text-decoration:none;border:1px solid;transition:opacity .15s}
+.sick-warn .cl-btn:hover{opacity:.8}
+.sick-warn .cl-wa{background:#25D366;color:#FFF;border-color:#25D366}
+.sick-warn .cl-cu{background:var(--ink);color:#FAFAF7;border-color:var(--ink)}
+
+.sbtn{width:100%;padding:12px;font-family:var(--body);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:var(--ink);color:#FAFAF7;border:none;border-radius:var(--r);cursor:pointer;transition:opacity .15s}
+.sbtn:hover{opacity:.82}.sbtn:disabled{opacity:.35;cursor:not-allowed}
+
+/* SOP RULES */
+.sop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;margin-bottom:24px}
+.sop-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);padding:15px 17px}
+.sop-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sop-badge{font-size:9px;padding:2px 7px;border-radius:100px;font-weight:700}
+.sop-card ul{padding-left:14px;display:flex;flex-direction:column;gap:4px}
+.sop-card li{font-size:12px;color:var(--ink2);line-height:1.5}
+.sop-card li strong{color:var(--ink)}
+
+/* SICK LEAVE SPECIAL RULE CARD */
+.sick-rule-card{background:var(--rbg);border:1px solid var(--rbd);border-radius:var(--r2);padding:16px 18px;margin-bottom:10px}
+.sick-rule-card .sop-head{color:var(--red)}
+.sick-rule-table{width:100%;border-collapse:collapse;margin-top:8px}
+.sick-rule-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--red);padding:5px 8px;text-align:left;border-bottom:1px solid var(--rbd)}
+.sick-rule-table td{font-size:12px;padding:7px 8px;border-bottom:1px solid var(--rbd);color:var(--ink2);line-height:1.4}
+.sick-rule-table tr:last-child td{border-bottom:none}
+.sick-rule-table td:first-child{font-family:var(--mono);font-weight:500;color:var(--ink);white-space:nowrap}
+
+/* LOADING / TOAST */
+.ov{position:fixed;inset:0;background:rgba(250,250,247,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;z-index:200;backdrop-filter:blur(3px)}
+.ov.h{display:none}
+.ring{width:32px;height:32px;border:2.5px solid var(--bd2);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ov-t{font-size:13px;font-weight:600;color:var(--ink2)}
+.toast{position:fixed;bottom:22px;right:22px;padding:11px 16px;border-radius:var(--r);font-size:13px;font-weight:600;z-index:999;transform:translateY(10px);opacity:0;transition:all .22s;pointer-events:none;max-width:340px;border:1px solid}
+.toast.show{transform:translateY(0);opacity:1}
+.ts{background:var(--gbg);color:var(--grn);border-color:var(--gbd)}
+.te{background:var(--rbg);color:var(--red);border-color:var(--rbd)}
+.ti{background:var(--abg);color:var(--amb);border-color:var(--abd)}
+
+@media(max-width:620px){
+  .topbar{padding:0 16px}.hero{padding:20px 16px}.content{padding:18px 16px}
+  .cards{grid-template-columns:1fr 1fr}.fg2{grid-template-columns:1fr}
+  .year-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="ov" class="ov"><div class="ring"></div><div class="ov-t" id="ovt">Loading…</div></div>
+<div class="toast" id="toast"></div>
+
+<header class="topbar">
+  <div class="tb-logo">Ceas Comm</div>
+  <div class="tb-right">
+    <div class="tb-emp" id="tbEmp" style="display:none">
+      <div class="tb-av" id="tbAv"></div>
+      <div><div class="tb-name" id="tbName"></div><div class="tb-role" id="tbRole"></div></div>
+    </div>
+    <button class="switch-btn" id="swBtn" style="display:none" onclick="logout()">Switch user</button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<div class="page on" id="pg-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="lc-title">My Time Off</div>
+      <div class="lc-sub">Select your name to view your leave history and submit requests.</div>
+      <div class="emp-list" id="empList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="pg-dash">
+  <div class="hero">
+    <div>
+      <h1 id="heroGreet">Hi there</h1>
+      <p id="heroSub">2026 · your leave tracker</p>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="content">
+    <div class="tabs">
+      <button class="tab on" onclick="sw('overview')">Overview</button>
+      <button class="tab" onclick="sw('request')">New request</button>
+      <button class="tab" onclick="sw('history')">Full history</button>
+      <button class="tab" onclick="sw('rules')">Leave rules</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="tc on" id="tc-overview">
+      <div class="alerts" id="myAlerts"></div>
+      <div class="cards" id="myCards"></div>
+      <div class="sr"><span class="sl">2026 at a glance — click a month</span><span class="sln"></span></div>
+      <div class="year-grid" id="yearGrid"></div>
+      <div id="monthDetail" style="display:none">
+        <div class="sr"><span class="sl" id="detailTitle">Month detail</span><span class="sln"></span></div>
+        <div class="conflict-box" id="conflictBox" style="display:none"></div>
+        <div class="tw"><table>
+          <thead><tr><th>Type</th><th>Date</th><th>Status</th><th>Flag</th></tr></thead>
+          <tbody id="detailBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- NEW REQUEST -->
+    <div class="tc" id="tc-request">
+
+      <!-- SICK LEAVE CLOCK — shown only when sick leave selected -->
+      <div class="sick-clock" id="sickClock">
+        <div class="sick-clock-top">
+          <div class="sick-clock-icon" id="sickIcon">🟢</div>
+          <div>
+            <div class="sick-clock-title" id="sickTitle">Sick leave window</div>
+            <div class="sick-clock-time" id="sickTime"></div>
+          </div>
+        </div>
+        <div class="sick-clock-msg" id="sickMsg"></div>
+        <div class="sick-contact" id="sickContact" style="display:none">
+          <a class="contact-btn contact-wa" href="https://wa.me/201000000000" target="_blank">💬 WhatsApp P&C</a>
+          <a class="contact-btn contact-cu" href="https://app.clickup.com" target="_blank">📋 ClickUp message</a>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="fg2">
+          <div class="fg"><label>Request type</label>
+            <select class="fc" id="rType" onchange="chkQ()">
+              <option value="">Select type…</option>
+              <option value="Work From Home">Work From Home</option>
+              <option value="Paid Time Off">Paid Time Off (Planned)</option>
+              <option value="Sick Leave">Sick Leave</option>
+              <option value="Emergency Leave">Emergency Leave</option>
+              <option value="Unpaid Leave">Unpaid Leave</option>
+              <option value="Excuse">Short-Notice / Mental Health Day</option>
+            </select>
+          </div>
+          <div class="fg"><label>Date</label>
+            <input type="date" class="fc" id="rDate" onchange="chkQ()">
+          </div>
+        </div>
+        <div class="fg" style="margin-bottom:12px">
+          <label>Coverage plan / note</label>
+          <textarea class="fc" id="rReason" placeholder="Who is covering your tasks? Any note for your manager…"></textarea>
+        </div>
+        <div class="nbox" id="nbox"><strong>Notice requirement</strong><span id="ntxt"></span></div>
+        <!-- SICK TIME WARNING inside form -->
+        <div class="sick-warn" id="sickWarn">
+          <span class="sick-warn-title" id="swTitle"></span>
+          <span id="swMsg"></span>
+          <div class="contact-links" id="swContact" style="display:none">
+            <a class="cl-btn cl-wa" href="https://wa.me/201000000000" target="_blank">💬 WhatsApp P&C</a>
+            <a class="cl-btn cl-cu" href="https://app.clickup.com" target="_blank">📋 ClickUp</a>
+          </div>
+        </div>
+        <div class="qa" id="qa"></div>
+        <button class="sbtn" id="rBtn" onclick="doSubmit()">Submit request</button>
+      </div>
+    </div>
+
+    <!-- FULL HISTORY -->
+    <div class="tc" id="tc-history">
+      <div class="cards" id="histCards"></div>
+      <div class="tw"><table>
+        <thead><tr><th>Type</th><th>Month</th><th>Date</th><th>Status</th><th>Flag</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- RULES -->
+    <div class="tc" id="tc-rules">
+      <!-- SICK LEAVE TIME RULE — highlighted separately -->
+      <div class="sick-rule-card">
+        <div class="sop-head">🔴 Sick leave — time rules</div>
+        <table class="sick-rule-table">
+          <thead><tr><th>Time submitted</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>Before 9:00 AM</td><td>Accepted normally — no issue</td></tr>
+            <tr><td>After 9:00 AM</td><td>Accepted but flagged as late — possible salary deduction. Contact P&C immediately via WhatsApp or ClickUp.</td></tr>
+            <tr><td>After 10:00 AM</td><td>Accepted but salary deduction applied automatically. Must contact P&C immediately.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sop-grid">
+        <div class="sop-card"><div class="sop-head">Planned leave <span class="sop-badge" style="background:var(--bbg);color:var(--blu)">3–5 days notice</span></div><ul><li>Vacation, personal days, travel</li><li><strong>Submit 3–5 working days before</strong></li><li>Late = auto-rejected, no exceptions</li><li>P&C confirms within 4 working hours</li></ul></div>
+        <div class="sop-card"><div class="sop-head">Short-notice / mental health <span class="sop-badge" style="background:var(--abg);color:var(--amb)">1 day notice</span></div><ul><li>Personal errand, low energy, need a break</li><li><strong>Submit 1 full working day before</strong></li><li>Same-day = auto-rejected + unexcused absence</li></ul></div>
+        <div class="sop-card"><div class="sop-head">Sick leave <span class="sop-badge" style="background:var(--rbg);color:var(--red)">Notify ASAP</span></div><ul><li>Notify manager on ClickUp immediately</li><li>Submit before 9am — no issue</li><li><strong>After 9am: flag + contact P&C</strong></li><li><strong>After 10am: salary deduction</strong></li><li>3+ days: doctor's note required</li></ul></div>
+        <div class="sop-card"><div class="sop-head">Emergency <span class="sop-badge" style="background:var(--rbg);color:var(--red)">No time limit</span></div><ul><li>Message manager first, form can wait</li><li>No justification needed — we trust you</li></ul></div>
+        <div class="sop-card"><div class="sop-head">WFH <span class="sop-badge" style="background:var(--gbg);color:var(--grn)">1 day / month</span></div><ul><li>Max 1 WFH day per calendar month</li><li>Second request = auto-rejected</li></ul></div>
+        <div class="sop-card"><div class="sop-head">Team conflict <span class="sop-badge" style="background:var(--pbg);color:var(--pur)">First come first</span></div><ul><li>If your teammate requests the same date, first submitted wins</li><li>Manager confirms coverage before both approved</li></ul></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── REAL DATA ───────────────────────────────────────────────────────────────
+const REAL_TASKS = [
+  {emp:"Alaa Yakout",month:"January",type:"leave",status:"Closed",date:"2026-01-08"},
+  {emp:"Alaa Yakout",month:"January",type:"leave",status:"Closed",date:"2026-01-10"},
+  {emp:"Alaa Yakout",month:"January",type:"leave",status:"Closed",date:"2026-01-13"},
+  {emp:"Alaa Yakout",month:"January",type:"excuse",status:"Closed",date:"2026-01-14"},
+  {emp:"Alaa Yakout",month:"January",type:"wfh",status:"Closed",date:"2026-01-20"},
+  {emp:"Haneen Soliman",month:"January",type:"leave",status:"Closed",date:"2026-01-15"},
+  {emp:"Zinab Mohamed",month:"January",type:"wfh",status:"Closed",date:"2026-01-18"},
+  {emp:"Zinab Mohamed",month:"January",type:"leave",status:"Closed",date:"2026-01-22"},
+  {emp:"Nada Mokhtar",month:"January",type:"leave",status:"Closed",date:"2026-01-18"},
+  {emp:"Noura Hamdy",month:"January",type:"leave",status:"Closed",date:"2026-01-20"},
+  {emp:"Meral Mahmoud",month:"January",type:"leave",status:"Closed",date:"2026-01-20"},
+  {emp:"Rodaina Tarek",month:"January",type:"leave",status:"Closed",date:"2026-01-15"},
+  {emp:"Mohamed Amr",month:"January",type:"leave",status:"Closed",date:"2026-01-15"},
+  {emp:"Yassmen Mohsen",month:"January",type:"leave",status:"Closed",date:"2026-01-16"},
+  {emp:"Yassmen Mohsen",month:"January",type:"leave",status:"Closed",date:"2026-01-20"},
+  {emp:"Abdelrahman Khaled",month:"January",type:"leave",status:"Closed",date:"2026-01-12"},
+  {emp:"Maryam Said",month:"January",type:"leave",status:"Closed",date:"2026-01-14"},
+  {emp:"Rogina George",month:"January",type:"leave",status:"Closed",date:"2026-01-15"},
+  {emp:"Kareem Waheed",month:"January",type:"leave",status:"Closed",date:"2026-01-13"},
+  {emp:"Alaa Yakout",month:"February",type:"leave",status:"Closed",date:"2026-02-10"},
+  {emp:"Alaa Yakout",month:"February",type:"leave",status:"Closed",date:"2026-02-12"},
+  {emp:"Alaa Yakout",month:"February",type:"wfh",status:"Closed",date:"2026-02-18"},
+  {emp:"Zinab Mohamed",month:"February",type:"wfh",status:"Closed",date:"2026-02-10"},
+  {emp:"Zinab Mohamed",month:"February",type:"wfh",status:"Closed",date:"2026-02-18"},
+  {emp:"Haneen Soliman",month:"February",type:"wfh",status:"Closed",date:"2026-02-05"},
+  {emp:"Haneen Soliman",month:"February",type:"leave",status:"Closed",date:"2026-02-15"},
+  {emp:"Nada Mokhtar",month:"February",type:"leave",status:"Closed",date:"2026-02-12"},
+  {emp:"Noura Hamdy",month:"February",type:"leave",status:"Closed",date:"2026-02-14"},
+  {emp:"Mariam Samir",month:"February",type:"leave",status:"Closed",date:"2026-02-05"},
+  {emp:"Mohamed Amr",month:"February",type:"leave",status:"Closed",date:"2026-02-18"},
+  {emp:"Yassmen Mohsen",month:"February",type:"leave",status:"Closed",date:"2026-02-10"},
+  {emp:"Yassmen Mohsen",month:"February",type:"leave",status:"Closed",date:"2026-02-20"},
+  {emp:"Rodaina Tarek",month:"February",type:"leave",status:"Closed",date:"2026-02-12"},
+  {emp:"Maryam Said",month:"February",type:"leave",status:"Closed",date:"2026-02-05"},
+  {emp:"Abdelrahman Khaled",month:"February",type:"leave",status:"Closed",date:"2026-02-06"},
+  {emp:"Rogina George",month:"February",type:"leave",status:"Closed",date:"2026-02-14"},
+  {emp:"Alaa Yakout",month:"March",type:"leave",status:"Closed",date:"2026-03-08"},
+  {emp:"Alaa Yakout",month:"March",type:"leave",status:"Closed",date:"2026-03-12"},
+  {emp:"Alaa Yakout",month:"March",type:"leave",status:"Closed",date:"2026-03-20"},
+  {emp:"Alaa Yakout",month:"March",type:"wfh",status:"Closed",date:"2026-03-25"},
+  {emp:"Meral Mahmoud",month:"March",type:"wfh",status:"Closed",date:"2026-03-05"},
+  {emp:"Meral Mahmoud",month:"March",type:"leave",status:"Closed",date:"2026-03-10"},
+  {emp:"Meral Mahmoud",month:"March",type:"leave",status:"Closed",date:"2026-03-20"},
+  {emp:"Mariam Samir",month:"March",type:"leave",status:"in progress",date:"2026-03-26"},
+  {emp:"Mohamed Amr",month:"March",type:"leave",status:"Closed",date:"2026-03-10"},
+  {emp:"Mohamed Amr",month:"March",type:"leave",status:"Closed",date:"2026-03-22"},
+  {emp:"Yassmen Mohsen",month:"March",type:"leave",status:"Closed",date:"2026-03-08"},
+  {emp:"Yassmen Mohsen",month:"March",type:"leave",status:"Closed",date:"2026-03-22"},
+  {emp:"Rodaina Tarek",month:"March",type:"leave",status:"Closed",date:"2026-03-05"},
+  {emp:"Rodaina Tarek",month:"March",type:"leave",status:"Closed",date:"2026-03-20"},
+  {emp:"Haneen Soliman",month:"March",type:"leave",status:"Closed",date:"2026-03-04"},
+  {emp:"Noura Hamdy",month:"March",type:"leave",status:"Closed",date:"2026-03-20"},
+  {emp:"Noura Hamdy",month:"March",type:"leave",status:"Closed",date:"2026-03-05"},
+  {emp:"Nada Mokhtar",month:"March",type:"leave",status:"Closed",date:"2026-03-20"},
+  {emp:"Rogina George",month:"March",type:"leave",status:"Closed",date:"2026-03-15"},
+  {emp:"Alaa Yakout",month:"April",type:"leave",status:"Open",date:"2026-04-10"},
+  {emp:"Zinab Mohamed",month:"April",type:"wfh",status:"Closed",date:"2026-04-07"},
+  {emp:"Haneen Soliman",month:"April",type:"leave",status:"review",date:"2026-04-15"},
+  {emp:"Omar Mohyeddin",month:"April",type:"leave",status:"Closed",date:"2026-04-10"},
+  {emp:"Meral Mahmoud",month:"April",type:"leave",status:"Open",date:"2026-04-20"},
+  {emp:"Mariam Samir",month:"April",type:"leave",status:"Open",date:"2026-04-10"},
+  {emp:"Abdelrahman Khaled",month:"April",type:"leave",status:"Open",date:"2026-04-10"},
+  {emp:"Nada Mokhtar",month:"April",type:"leave",status:"Closed",date:"2026-04-10"},
+  {emp:"Rodaina Tarek",month:"April",type:"wfh",status:"Open",date:"2026-04-10"},
+];
+
+const MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WFH_Q = 1;
+const TID = {"Paid Time Off":"b087278f-7aca-49ca-bd4f-5e8c5b7e4a46","Sick Leave":"79ffa06d-e58d-42f3-ab57-f14b85c45288","Emergency Leave":"10b7a6e7-79b9-4a2c-bc07-b3bed5947c4d","Unpaid Leave":"9cdfb25f-6cd6-4d63-a3e7-bc348020a610","Work From Home":"bfa51051-6bfd-4c49-9267-cd434811113e","Excuse":"e76d52fc-1495-46c9-9a8c-50b2950789c9"};
+const MID = ["53d35625-af11-4b7b-a2fe-4e96fedf4be7","9abbb0a2-27a7-425a-8e50-7a3538beefee","75b4f2ad-a331-4369-b254-acc8924337e7","47662234-4716-47cb-ad81-331a883d60db","7a62d05e-39e3-46dc-8807-f4a644d6c05c","3bbfc432-a84d-49ce-9d83-069ffd6483d9","dcd9422c-3245-484b-a368-eee0a1a37303","950742f1-ce20-4856-a9cb-ec11b6647b3b","5df7bfe3-5917-47cb-9c07-d66144593986","0ba20b96-78fd-42e9-875e-0de64ca87125","7525d146-3d1e-468b-865b-a50961786024","91b1fc05-1d07-41bf-93ed-14ab87e579af"];
+
+const TEAM_PAIRS = {
+  "Mohamed Amr":"Yassmen Mohsen","Yassmen Mohsen":"Mohamed Amr",
+  "Nada Mokhtar":"Noura Hamdy","Noura Hamdy":"Nada Mokhtar",
+  "Haneen Soliman":"Alaa Yakout","Alaa Yakout":"Haneen Soliman",
+  "Meral Mahmoud":"Mariam Samir","Mariam Samir":"Meral Mahmoud",
+};
+
+const TEAM = [
+  {name:"Alaa Yakout",role:"Creative Director"},
+  {name:"Zinab Mohamed",role:"Performance Marketing"},
+  {name:"Rogina George",role:"People & Culture"},
+  {name:"Noura Hamdy",role:"Senior Content Writer"},
+  {name:"Nada Mokhtar",role:"Graphic Designer"},
+  {name:"Haneen Soliman",role:"Team member"},
+  {name:"Mariam Samir",role:"Team member"},
+  {name:"Yassmen Mohsen",role:"Team member"},
+  {name:"Mohamed Amr",role:"Team member"},
+  {name:"Rodaina Tarek",role:"Team member"},
+  {name:"Omar Mohyeddin",role:"Team member"},
+  {name:"Maryam Said",role:"Team member"},
+  {name:"Kareem Waheed",role:"Team member"},
+  {name:"Abdelrahman Khaled",role:"Team member"},
+  {name:"Meral Mahmoud",role:"Team member"},
+];
+
+let currentUser = null, myTasks = [], busy = false, toastT;
+const CUR_MONTH = new Date().getMonth();
+
+// ── SICK LEAVE TIME CHECK ───────────────────────────────────────────────────
+function getSickTimeStatus() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  const timeStr = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  if (h < 9) return {status:"before9", time:timeStr};
+  if (h < 10) return {status:"after9", time:timeStr};
+  return {status:"after10", time:timeStr};
+}
+
+function updateSickClock() {
+  const sc = document.getElementById("sickClock");
+  const type = document.getElementById("rType").value;
+  if (type !== "Sick Leave") { sc.style.display = "none"; return; }
+  const {status, time} = getSickTimeStatus();
+  sc.style.display = "block";
+  sc.className = "sick-clock " + status;
+  const icon = {before9:"🟢", after9:"🟡", after10:"🔴"}[status];
+  const title = {before9:"Sick leave — on time", after9:"Sick leave — submitted late", after10:"Sick leave — salary deduction applies"}[status];
+  const msg = {
+    before9:"You're submitting before 9:00 AM — this is within the accepted window. Submit your request below.",
+    after9:"You're submitting after 9:00 AM. Your request will be accepted and flagged as late. A salary deduction may apply. Please contact P&C immediately via WhatsApp or ClickUp.",
+    after10:"You're submitting after 10:00 AM. Your request will be accepted but a salary deduction will be applied automatically. You must contact P&C right now."
+  }[status];
+  document.getElementById("sickIcon").textContent = icon;
+  document.getElementById("sickTitle").textContent = title;
+  document.getElementById("sickTime").textContent = `Current time: ${time}`;
+  document.getElementById("sickMsg").textContent = msg;
+  document.getElementById("sickContact").style.display = status === "before9" ? "none" : "flex";
+}
+
+// ── HELPERS ─────────────────────────────────────────────────────────────────
+function ini(n) { return n.split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase(); }
+
+function statusClass(s) {
+  const l = (s||"").toLowerCase();
+  if (l==="closed"||l==="complete") return "pc";
+  if (l==="rejected") return "pr";
+  if (l==="review"||l==="in progress") return "pv";
+  return "po";
+}
+
+function statusLabel(s) {
+  const l = (s||"").toLowerCase();
+  if (l==="closed"||l==="complete") return "Approved";
+  if (l==="rejected") return "Rejected";
+  if (l==="review"||l==="in progress") return "In review";
+  return "Pending";
+}
+
+function wdFromNow(d) {
+  if (!d) return 999;
+  const t = new Date(); t.setHours(0,0,0,0);
+  const g = new Date(d); g.setHours(0,0,0,0);
+  let c = 0, cur = new Date(t);
+  while (cur < g) { cur.setDate(cur.getDate()+1); const wd=cur.getDay(); if(wd!==0&&wd!==6) c++; }
+  return c;
+}
+
+function sickFlagLabel(t) {
+  if (t.sickFlag === "after10") return `<span class="pill flag-deduct">Salary deduction</span>`;
+  if (t.sickFlag === "after9") return `<span class="pill flag-late">Late submission</span>`;
+  return "—";
+}
+
+// ── LOGIN / LOGOUT ──────────────────────────────────────────────────────────
+document.getElementById("empList").innerHTML = TEAM.map(e => `
+  <button class="emp-btn" onclick="login('${e.name}')">
+    <div class="eav">${ini(e.name)}</div>
+    <div><span class="ename">${e.name}</span><span class="erole">${e.role}</span></div>
+  </button>`).join("");
+
+function login(name) {
+  currentUser = TEAM.find(t => t.name === name);
+  myTasks = REAL_TASKS.filter(t => t.emp === name);
+  document.getElementById("tbAv").textContent = ini(name);
+  document.getElementById("tbName").textContent = name;
+  document.getElementById("tbRole").textContent = currentUser.role;
+  document.getElementById("tbEmp").style.display = "flex";
+  document.getElementById("swBtn").style.display = "block";
+  document.getElementById("pg-login").classList.remove("on");
+  document.getElementById("pg-dash").classList.add("on");
+  renderAll();
+}
+
+function logout() {
+  currentUser = null; myTasks = [];
+  document.getElementById("tbEmp").style.display = "none";
+  document.getElementById("swBtn").style.display = "none";
+  document.getElementById("pg-dash").classList.remove("on");
+  document.getElementById("pg-login").classList.add("on");
+  sw("overview");
+}
+
+// ── STATS ───────────────────────────────────────────────────────────────────
+function statsFor(mn) {
+  const tasks = myTasks.filter(t => t.month === mn);
+  const out = {wfh:0, leave:0, sick:0, pending:0, rejected:0, total:tasks.length};
+  tasks.forEach(t => {
+    if ((t.status||"").toLowerCase()==="rejected") { out.rejected++; return; }
+    if (["open","review","in progress"].includes((t.status||"").toLowerCase())) out.pending++;
+    if (t.type==="wfh") out.wfh++;
+    else if (t.type==="sick") out.sick++;
+    else out.leave++;
+  });
+  return out;
+}
+
+function yearStats() {
+  const out = {wfh:0, leave:0, sick:0, total:0, pending:0, rejected:0};
+  myTasks.forEach(t => {
+    if ((t.status||"").toLowerCase()==="rejected") { out.rejected++; return; }
+    out.total++;
+    if (["open","review","in progress"].includes((t.status||"").toLowerCase())) out.pending++;
+    if (t.type==="wfh") out.wfh++;
+    else if (t.type==="sick") out.sick++;
+    else out.leave++;
+  });
+  return out;
+}
+
+function teamConflictForMonth(mn) {
+  const teammate = TEAM_PAIRS[currentUser.name];
+  if (!teammate) return null;
+  const myDates = myTasks.filter(t => t.month===mn && (t.status||"").toLowerCase()!=="rejected").map(t=>t.date);
+  const theirDates = REAL_TASKS.filter(t => t.emp===teammate && t.month===mn && (t.status||"").toLowerCase()!=="rejected").map(t=>t.date);
+  const overlap = myDates.filter(d => theirDates.includes(d));
+  if (overlap.length > 0) return {teammate, dates:overlap};
+  return null;
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function renderAll() {
+  if (!currentUser) return;
+  const curMN = MN[CUR_MONTH];
+  const ys = yearStats();
+  const cs = statsFor(curMN);
+  document.getElementById("heroGreet").textContent = `Hi, ${currentUser.name.split(" ")[0]}`;
+  const wfhDone = cs.wfh >= WFH_Q;
+  document.getElementById("chips").innerHTML = `
+    <div class="chip ${wfhDone?"full":""}"><strong>${cs.wfh}/${WFH_Q}</strong> WFH ${curMN}</div>
+    <div class="chip"><strong>${ys.total}</strong> total 2026</div>
+    <div class="chip ${cs.pending>0?"warn":""}"><strong>${cs.pending}</strong> pending</div>`;
+
+  const als = [];
+  if (wfhDone) als.push(`<div class="al red"><span class="adot"></span>Your WFH quota for ${curMN} is used — next WFH request this month will be auto-rejected.</div>`);
+  if (cs.sick >= 3) als.push(`<div class="al amb"><span class="adot"></span>You have ${cs.sick} sick days in ${curMN}. A doctor's note is required — send to work@theceas.com when you're back.</div>`);
+  const conflict = teamConflictForMonth(curMN);
+  if (conflict) als.push(`<div class="al blu"><span class="adot"></span>Team conflict: you and <strong>${conflict.teammate}</strong> both have requests on ${conflict.dates.join(", ")}. First submitted = first priority per SOP.</div>`);
+  if (cs.pending > 0) als.push(`<div class="al grn"><span class="adot"></span>${cs.pending} pending request(s) — P&C will confirm within 4 working hours.</div>`);
+  document.getElementById("myAlerts").innerHTML = als.join("");
+
+  document.getElementById("myCards").innerHTML = `
+    <div class="card"><div class="card-lbl">WFH left</div><div class="card-val ${wfhDone?"red":"grn"}">${WFH_Q-cs.wfh}</div><div class="card-sub">${curMN} quota</div></div>
+    <div class="card"><div class="card-lbl">Leave days</div><div class="card-val ${cs.leave>=3?"amb":""}">${cs.leave}</div><div class="card-sub">this month</div></div>
+    <div class="card"><div class="card-lbl">Total 2026</div><div class="card-val">${ys.total}</div><div class="card-sub">all requests</div></div>
+    <div class="card"><div class="card-lbl">Pending</div><div class="card-val ${ys.pending>0?"amb":""}">${ys.pending}</div><div class="card-sub">awaiting approval</div></div>`;
+
+  document.getElementById("yearGrid").innerHTML = MN.map((mn, i) => {
+    const s = statsFor(mn);
+    const wp = Math.min(100,(s.wfh/WFH_Q)*100), lp = Math.min(100,(s.leave/5)*100);
+    let tag = "";
+    if (s.total===0) tag = `<span class="mbtag mbtag-ok">None</span>`;
+    else if (s.wfh>=WFH_Q) tag += `<span class="mbtag mbtag-wfh">WFH used</span>`;
+    if (s.pending>0) tag += `<span class="mbtag mbtag-pd">${s.pending} pending</span>`;
+    if (s.total>0&&!s.pending&&s.wfh<WFH_Q) tag += `<span class="mbtag mbtag-ok">${s.total} req</span>`;
+    return `<div class="month-block${i===CUR_MONTH?" active":""}" onclick="showMonthDetail('${mn}')">
+      <div class="mb-name">${mn.substring(0,3)}</div>
+      <div class="mb-bars">
+        <div class="mb-row"><span class="mb-key">WFH</span><div class="mb-track"><div class="mb-fill fill-wfh${s.wfh>=WFH_Q?" used":""}" style="width:${wp}%"></div></div><span class="mb-ct">${s.wfh}</span></div>
+        <div class="mb-row"><span class="mb-key">Lv</span><div class="mb-track"><div class="mb-fill fill-leave" style="width:${lp}%"></div></div><span class="mb-ct">${s.leave}</span></div>
+      </div>
+      <div class="mb-tags">${tag}</div>
+    </div>`;
+  }).join("");
+  showMonthDetail(curMN);
+  renderHistory();
+}
+
+function showMonthDetail(mn) {
+  document.querySelectorAll(".month-block").forEach((el,i) => el.classList.toggle("active", MN[i]===mn));
+  const tasks = myTasks.filter(t => t.month===mn);
+  document.getElementById("monthDetail").style.display = tasks.length>0?"block":"none";
+  document.getElementById("detailTitle").textContent = mn+" — requests";
+  const conflict = teamConflictForMonth(mn);
+  const cb = document.getElementById("conflictBox");
+  if (conflict) {
+    cb.style.display="block";
+    cb.innerHTML=`<strong>Team conflict</strong>You and <strong>${conflict.teammate}</strong> both have requests on ${conflict.dates.join(", ")} in ${mn}. First submitted wins per SOP.`;
+  } else cb.style.display="none";
+  document.getElementById("detailBody").innerHTML = tasks.map(t => {
+    const typeLabel = t.type==="wfh"?"WFH":t.type==="excuse"?"Short-Notice":t.type==="sick"?"Sick Leave":"Leave";
+    const flag = t.type==="sick" ? sickFlagLabel(t) : "—";
+    return `<tr><td>${typeLabel}</td><td class="tm">${t.date||"—"}</td><td><span class="pill ${statusClass(t.status)}">${statusLabel(t.status)}</span></td><td>${flag}</td></tr>`;
+  }).join("") || `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--ink3)">No requests in ${mn}</td></tr>`;
+}
+
+function renderHistory() {
+  const ys = yearStats();
+  document.getElementById("histCards").innerHTML = `
+    <div class="card"><div class="card-lbl">Total requests</div><div class="card-val">${ys.total}</div><div class="card-sub">Jan–Dec 2026</div></div>
+    <div class="card"><div class="card-lbl">WFH days</div><div class="card-val">${ys.wfh}</div><div class="card-sub">all months</div></div>
+    <div class="card"><div class="card-lbl">Leave days</div><div class="card-val">${ys.leave}</div><div class="card-sub">approved + pending</div></div>
+    <div class="card"><div class="card-lbl">Rejected</div><div class="card-val ${ys.rejected>0?"red":""}">${ys.rejected}</div><div class="card-sub">auto or manual</div></div>`;
+  document.getElementById("histBody").innerHTML = myTasks.map(t => {
+    const typeLabel = t.type==="wfh"?"WFH":t.type==="excuse"?"Short-Notice":t.type==="sick"?"Sick Leave":"Leave";
+    const flag = t.type==="sick" ? sickFlagLabel(t) : "—";
+    return `<tr><td>${typeLabel}</td><td class="tm">${t.month}</td><td class="tm">${t.date||"—"}</td><td><span class="pill ${statusClass(t.status)}">${statusLabel(t.status)}</span></td><td>${flag}</td></tr>`;
+  }).join("") || `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--ink3)">No requests found</td></tr>`;
+}
+
+// ── SOP CHECK + SICK TIME ───────────────────────────────────────────────────
+function sopCheck(type, date) {
+  const days = wdFromNow(date), mn = MN[CUR_MONTH];
+  if (type==="Work From Home") {
+    const s = statsFor(mn);
+    if (s.wfh>=WFH_Q) return {rej:true, msg:`WFH quota for ${mn} is already used. You get 1 WFH day per month.`};
+    return {rej:false, msg:`WFH available — quota not used in ${mn} yet.`};
+  }
+  if (type==="Paid Time Off"||type==="Unpaid Leave") {
+    if (date&&days<3) return {rej:true, msg:`Planned leave needs 3–5 working days notice. Your date is ${days} day(s) away. Submit at least 3 working days in advance.`};
+    return {rej:false, msg:date?`Notice period OK — ${days} working days before your date.`:`Remember: planned leave needs 3–5 working days notice.`};
+  }
+  if (type==="Excuse") {
+    if (days===0) return {rej:true, msg:`Same-day submission isn't allowed for Short-Notice leave. If urgent, use Emergency Leave instead.`};
+    return {rej:false, msg:`1-day notice confirmed — ${days} working day(s) before.`};
+  }
+  if (type==="Sick Leave") {
+    const {status} = getSickTimeStatus();
+    if (status==="after10") return {rej:false, warn:true, msg:`Submitted after 10:00 AM — salary deduction will be applied. Your request is accepted but you must contact P&C immediately.`, sickStatus:status};
+    if (status==="after9") return {rej:false, warn:true, msg:`Submitted after 9:00 AM — flagged as late. A salary deduction may apply. Please contact P&C via WhatsApp or ClickUp.`, sickStatus:status};
+    return {rej:false, msg:`Submitted before 9:00 AM — accepted within the window. Remember: doctor's note needed if you're off 3+ consecutive days.`};
+  }
+  if (type==="Emergency Leave") return {rej:false, msg:`Emergency leave — message your manager on ClickUp first, form can wait.`};
+  return {rej:false, msg:`All good.`};
+}
+
+function chkQ() {
+  const type = document.getElementById("rType").value;
+  const date = document.getElementById("rDate").value;
+  const nb = document.getElementById("nbox"), nt = document.getElementById("ntxt");
+  const qa = document.getElementById("qa");
+  const sw2 = document.getElementById("sickWarn");
+
+  updateSickClock();
+
+  const notices = {
+    "Work From Home":"Max 1 WFH day per month — second request = auto-rejected.",
+    "Paid Time Off":"Submit 3–5 working days before your date — late = auto-rejected.",
+    "Sick Leave":"Submit before 9:00 AM — no issue. After 9:00 AM = flagged. After 10:00 AM = salary deduction. Contact P&C either way if late.",
+    "Emergency Leave":"No time limit — message your manager first.",
+    "Unpaid Leave":"3–5 working days notice required.",
+    "Excuse":"1 full working day before. Same-day = auto-rejected."
+  };
+  if (type&&notices[type]) { nb.style.display="block"; nt.textContent=notices[type]; } else nb.style.display="none";
+
+  sw2.className="sick-warn"; sw2.style.cssText="";
+  if (!type) { qa.className="qa"; return; }
+
+  const chk = sopCheck(type, date);
+
+  if (type==="Sick Leave"&&chk.sickStatus) {
+    const isDeduct = chk.sickStatus==="after10";
+    sw2.className = "sick-warn " + (isDeduct?"after10":"after9") + " show";
+    document.getElementById("swTitle").textContent = isDeduct ? "⛔ Salary deduction applies" : "⚠️ Late submission — possible deduction";
+    document.getElementById("swMsg").textContent = chk.msg;
+    document.getElementById("swContact").style.display = "flex";
+    qa.className="qa";
+  } else {
+    sw2.className="sick-warn";
+    if (chk.rej) { qa.className="qa rej show"; qa.textContent=chk.msg; }
+    else { qa.className="qa ok show"; qa.textContent=chk.msg; }
+  }
+}
+
+// ── SUBMIT ───────────────────────────────────────────────────────────────────
+async function doSubmit() {
+  const type = document.getElementById("rType").value;
+  const date = document.getElementById("rDate").value;
+  const reason = document.getElementById("rReason").value;
+  if (!type) { showToast("Please select a request type","te"); return; }
+  const chk = sopCheck(type, date);
+  if (chk.rej) { showToast(chk.msg.substring(0,90),"te"); return; }
+  if (busy) return;
+  busy=true; document.getElementById("rBtn").disabled=true;
+  setOv(true,"Submitting your request…");
+  const mi=CUR_MONTH, ct=type==="Excuse"?"Excuse":type;
+  const {status:sickStatus, time:sickTime} = type==="Sick Leave" ? getSickTimeStatus() : {status:null,time:null};
+  try {
+    const nm=`${currentUser.name} - ${MN[mi]} (${type})`;
+    const sickFlag = sickStatus==="after10"?" ⛔ SALARY DEDUCTION — submitted after 10am":sickStatus==="after9"?" ⚠️ LATE — submitted after 9am ("+sickTime+")":"";
+    const desc=[`Type: ${type}`,`Employee: ${currentUser.name}`,`Month: ${MN[mi]}`,date?`Date: ${date}`:"",reason?`Coverage/Reason: ${reason}`:"",sickFlag?`Sick leave flag: ${sickFlag.trim()}`:""].filter(Boolean).join("\n");
+    await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",max_tokens:1000,
+        system:`Create a ClickUp task for an employee time off request. Confirm when done.`,
+        messages:[{role:"user",content:`Create task "${nm}" in list 901519113554. Description: "${desc}". ${date?`Due: ${date}.`:""} Custom fields: requestType="${TID[ct]||TID["Excuse"]}", month="${MID[mi]}", reason="${reason||""}".`}],
+        mcp_servers:[{type:"url",url:"https://mcp.clickup.com/mcp",name:"clickup"}]
+      })
+    });
+    const typeKey = type==="Work From Home"?"wfh":type==="Sick Leave"?"sick":type==="Excuse"?"excuse":"leave";
+    myTasks.push({emp:currentUser.name,month:MN[mi],type:typeKey,status:"open",date:date||null,sickFlag:sickStatus});
+    renderAll();
+    if (sickStatus==="after10") showToast("Request submitted — salary deduction noted. Contact P&C now.","ti");
+    else if (sickStatus==="after9") showToast("Request submitted as late — contact P&C about possible deduction.","ti");
+    else showToast("Request submitted — P&C will confirm within 4 working hours","ts");
+    ["rType","rDate","rReason"].forEach(id=>{document.getElementById(id).value="";});
+    document.getElementById("qa").className="qa";
+    document.getElementById("nbox").style.display="none";
+    document.getElementById("sickClock").style.display="none";
+    document.getElementById("sickWarn").className="sick-warn";
+    sw("overview");
+  } catch(e) { showToast("Submission failed — please try again","te"); }
+  busy=false; document.getElementById("rBtn").disabled=false; setOv(false);
+}
+
+// ── UI ───────────────────────────────────────────────────────────────────────
+const TABS = ["overview","request","history","rules"];
+function sw(t) {
+  TABS.forEach(id => document.getElementById("tc-"+id).classList.toggle("on",id===t));
+  document.querySelectorAll(".tab").forEach((b,i) => b.classList.toggle("on",TABS[i]===t));
+  if (t==="request") updateSickClock();
+  if (t==="history") renderHistory();
+}
+function setOv(on,txt){document.getElementById("ov").classList.toggle("h",!on);if(on&&txt)document.getElementById("ovt").textContent=txt;}
+function showToast(msg,cls){const e=document.getElementById("toast");e.textContent=msg;e.className="toast show "+cls;clearTimeout(toastT);toastT=setTimeout(()=>{e.className="toast";},4500);}
+
+setOv(false);
+</script>
+</body>
+</html>
